@@ -111,13 +111,40 @@ def notes(path, note_topics):
     return out
 
 
+def newsletters(path, meta):
+    """Catalogue of newsletter issues: verbatim opening and quotes, summarized body."""
+    known = {t["id"] for t in meta["topics"]}
+    remap = meta.get("newsletterTopicMap", {})
+    out = []
+    for r in json.load(open(path)):
+        topics = []
+        for t in r.get("topics", []):
+            t = remap.get(t, t)
+            if t in known and t not in topics:
+                topics.append(t)
+        bills = [{"n": b["bill"], "a": b.get("about", ""), "mine": b.get("stance") in ("her bill", "her amendment")}
+                 for b in r.get("bills", []) if isinstance(b, dict) and re.match(r"^(HB|SB|HR|HJR|SJR|HCR|SCR|HCB)\s*\d", b.get("bill", ""))]
+        quotes = [q for q in r.get("quotes", []) if q]
+        text = " ".join([r["subject"], r.get("opening", ""), r["summary"], " ".join(quotes),
+                         " ".join(b["n"] + " " + b["a"] for b in bills), " ".join(r.get("sections", []))])
+        out.append({"d": r["date"], "k": "newsletter", "title": r["subject"], "o": r.get("opening", ""),
+                    "s": r["summary"], "q": quotes, "b": bills, "t": text, "u": [], "p": topics})
+    out.sort(key=lambda i: i["d"], reverse=True)
+    return out
+
+
 def main():
     meta = json.load(open(os.path.join(ROOT, "data", "writing-meta.json")))
     docs, summary = [], []
     counts = collections.Counter()
     for m in meta["documents"]:
         src = os.path.join(ROOT, "sources", m["source"])
-        items = tweets(src) if m["kind"] == "twitter" else notes(src, meta["noteTopics"])
+        if m["kind"] == "twitter":
+            items = tweets(src)
+        elif m["kind"] == "newsletters":
+            items = newsletters(src, meta)
+        else:
+            items = notes(src, meta["noteTopics"])
         kinds = collections.Counter(i["k"] for i in items)
         for i in items:
             if i["k"] != "repost":

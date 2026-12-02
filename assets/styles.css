@@ -231,6 +231,10 @@ h2 { font: 600 30px/1.2 var(--serif); margin: 0 0 6px; }
 .note-body { font-size: 15px; max-height: 420px; overflow: auto; border-left: 3px solid var(--rule); padding-left: 16px; }
 .note-body p { margin: 0 0 4px; }
 .note-body ol, .note-body ul { margin: 4px 0; padding-left: 22px; }
+.nl-open { margin: 0 0 10px; padding-left: 16px; border-left: 3px solid var(--bar); font: 17px/1.5 var(--serif); }
+.nl-quote { margin: 8px 0; padding-left: 16px; border-left: 3px solid var(--rule); font: italic 15.5px/1.45 var(--serif); }
+.nl-sum, .nl-bills { margin: 0 0 8px; font-size: 15px; }
+.nl-bills { color: var(--muted); }
 .more { font: inherit; font-weight: 600; margin: 24px 0; padding: 10px 18px; border: 1px solid var(--ink); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
 .more:hover { border-color: var(--accent); color: var(--accent); }
 

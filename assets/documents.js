@@ -14,7 +14,7 @@
   }
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fmtDate(iso) { var p = iso.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
-  var KIND = { post: 'Post', reply: 'Reply', repost: 'Repost', note: 'Note' };
+  var KIND = { post: 'Post', reply: 'Reply', repost: 'Repost', note: 'Note', newsletter: 'Newsletter' };
 
   var topicById = {}, docById = {}, all = [], years = {};
   D.topics.forEach(function (t) { topicById[t.id] = t; $('d-topic').appendChild(el('option', { value: t.id, text: t.label })); });
@@ -60,10 +60,24 @@
       var nb = el('div', { class: 'note-body', tabindex: '0' });
       nb.innerHTML = i.h; // reduced to plain tags with escaped text when the data was built
       body = el('div', { class: 'body' }, [el('h3', { text: i.title }), nb, i.p.length ? tags : null]);
+    } else if (i.k === 'newsletter') {
+      var bills = null;
+      if (i.b.length) {
+        bills = el('p', { class: 'nl-bills' }, [el('b', { text: 'Bills discussed: ' })]);
+        i.b.forEach(function (b, n) {
+          bills.appendChild(document.createTextNode((n ? '; ' : '') + b.n + (b.mine ? ' (mine)' : '') + (b.a ? ' — ' + b.a : '')));
+        });
+      }
+      var kids = [el('h3', { text: i.title })];
+      if (i.o) kids.push(el('blockquote', { class: 'nl-open', text: i.o }));
+      kids.push(el('p', { class: 'nl-sum' }, [el('b', { text: 'Summary of the issue: ' }), document.createTextNode(i.s)]));
+      i.q.forEach(function (q) { kids.push(el('blockquote', { class: 'nl-quote', text: '“' + q + '”' })); });
+      kids.push(bills, i.p.length ? tags : null);
+      body = el('div', { class: 'body' }, kids);
     } else {
       body = el('div', { class: 'body' }, [richText(i), i.p.length ? tags : null]);
     }
-    return el('li', { class: 'item ' + i.k }, [
+    return el('li', { class: 'item ' + (i.k === 'newsletter' ? 'note newsletter' : i.k) }, [
       el('div', { class: 'when' }, [el('b', { text: fmtDate(i.d) }),
         document.createTextNode(KIND[i.k] + ' · ' + docById[i.doc].title.replace(' on Twitter', ''))]),
       body
@@ -84,7 +98,7 @@
     var d = docById[state.doc], t = topicById[state.topic];
     $('r-title').textContent = d ? d.title : t ? t.label : 'Writing & notes';
     $('r-summary').textContent = d ? d.summary : t ? 'Everything I wrote that touches on this topic, newest first.' :
-      'My Twitter archives and 2023 session notes, in full.';
+      'My newsletters, Twitter archives and 2023 session notes.';
     $('d-reset').hidden = !(state.q || state.doc || state.topic || state.year || state.kind !== 'own');
     $('d-count').textContent = shown.length.toLocaleString() + (shown.length === 1 ? ' item' : ' items') +
       (state.kind === 'own' ? ' · reposts of other people hidden' : '');

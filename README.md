@@ -13,7 +13,10 @@ Open `index.html` directly, or serve the folder with any static host
 - `index.html`, `assets/` — the site
 - `documents.html` — reader for the full Twitter archives and notes, with
   search and topic filters
-- `sources/` — the original Twitter CSV exports and Evernote export
+- `sources/` — the original Twitter CSV exports and Evernote export, plus
+  `newsletters-catalogue.json`: one entry per Capitol Report newsletter
+  (opening paragraph and quotes verbatim, summary, bills, topics), compiled
+  from email copies
 - `data/writing-meta.json` — document titles and summaries, topic labels and
   pull quotes (editorial; edit freely)
 - `scripts/build_documents.py` — rebuilds `data/documents.js` and

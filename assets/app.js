@@ -267,6 +267,7 @@
       if (c.reply) parts.push(c.reply.toLocaleString() + ' replies');
       if (c.repost) parts.push(c.repost.toLocaleString() + ' reposts');
       if (c.note) parts.push(c.note + ' notes');
+      if (c.newsletter) parts.push(c.newsletter + ' issues');
       var tags = el('span', { class: 'w-tags' });
       d.topics.forEach(function (id) {
         var t = W.topics.filter(function (x) { return x.id === id; })[0];
